@@ -36,6 +36,7 @@ Module.register("MMM-Fireworks", {
     this.disabledModules = [];
     this._p5Instance = null;
     this.durationTimer = null; // Added to track the duration timer
+    this.redrawTimer = null; // The full redraw every 2 minutes
   },
 
   // Create the module's container.
@@ -149,6 +150,11 @@ Module.register("MMM-Fireworks", {
       clearTimeout(this.durationTimer);
       this.durationTimer = null;
     }
+    // Stop the full redraw, otherwise every show leaves a timer running.
+    if (this.redrawTimer) {
+      clearInterval(this.redrawTimer);
+      this.redrawTimer = null;
+    }
     if (this._p5Instance) {
       this._p5Instance.remove();
       this._p5Instance = null;
@@ -206,7 +212,7 @@ Module.register("MMM-Fireworks", {
     this._p5Instance = new p5(function (p) {
       let fireworks = [];
       let gravity;
-      setInterval(function () {
+      self.redrawTimer = setInterval(function () {
         console.log("Performing full redraw (clear) every 2 minutes.");
         p.clear();
       }, 2 * 60 * 1000);
