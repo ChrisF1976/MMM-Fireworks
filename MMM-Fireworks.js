@@ -93,25 +93,25 @@ Module.register("MMM-Fireworks", {
     const schedules = Array.isArray(this.config.startDateTime)
       ? this.config.startDateTime
       : [{ time: this.config.startDateTime, text: this.config.text }];
-    const currentTime = Date.now();
-    const duration = this.config.duration;
+    schedules.forEach(schedule => this.scheduleEvent(schedule));
+  },
+
+  // Schedule a single event. Events beyond the setTimeout limit are checked
+  // again later, each on its own, so that no other event is scheduled twice.
+  scheduleEvent: function (schedule) {
     const MAX_DELAY = 2147483647; // ~24.8 days in milliseconds
-    const self = this;
-    schedules.forEach(schedule => {
-      const eventTime = new Date(schedule.time).getTime();
-      let delay = eventTime - currentTime;
-      if (delay < 0) {
-        if (currentTime < eventTime + duration) {
-          self.startFireworks(schedule.text);
-        }
-      } else {
-        if (delay > MAX_DELAY) {
-          setTimeout(() => self.scheduleAllEvents(), MAX_DELAY);
-        } else {
-          setTimeout(() => self.startFireworks(schedule.text), delay);
-        }
+    const currentTime = Date.now();
+    const eventTime = new Date(schedule.time).getTime();
+    const delay = eventTime - currentTime;
+    if (delay < 0) {
+      if (currentTime < eventTime + this.config.duration) {
+        this.startFireworks(schedule.text);
       }
-    });
+    } else if (delay > MAX_DELAY) {
+      setTimeout(() => this.scheduleEvent(schedule), MAX_DELAY);
+    } else {
+      setTimeout(() => this.startFireworks(schedule.text), delay);
+    }
   },
 
   // Start fireworks with the given text.
